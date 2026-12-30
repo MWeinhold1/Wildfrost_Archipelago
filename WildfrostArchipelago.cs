@@ -14,6 +14,7 @@ using HarmonyLib;
 using Wildfrost_Archipelago.Archipelago;
 using UnityEngine.SocialPlatforms;
 using System.Threading.Tasks;
+using System.Reflection;
 
 namespace Wildfrost_Archipelago
 {
@@ -23,6 +24,10 @@ namespace Wildfrost_Archipelago
         public static bool debugMode = false;
         public GameObject behaviour;
         public static string oldProfile;
+        [ConfigItem("", "", "host")]
+        string host;
+        [ConfigItem("", "", "slotname")]
+        string slotname;
         public WildfrostArchipelago(string modDirectory) : base(modDirectory)
         {
             modRef = this;
@@ -106,11 +111,12 @@ namespace Wildfrost_Archipelago
         {
             var lastMods = SaveSystem.LoadProgressData<string[]>("lastSavedMods");
             await Task.Delay(16);
-            SaveSystem.SaveProgressData<string[]>("lastSavedMods", lastMods);
             oldProfile = SaveSystem.GetProfile();
             await Task.Delay(16);
             SaveSystem.SetProfile(switchTo);
+            await Task.Delay(16);
             SaveSystem.folderName = SaveSystem.profileFolder + "/" + switchTo;
+            await Task.Delay(16);
             if (SaveSystem.Enabled)
             {
                 Events.InvokeSaveSystemProfileChanged();
@@ -201,6 +207,13 @@ namespace Wildfrost_Archipelago
         //    TraitData q;
         //    UnlockData r;
         //}
+
+        public static void SaveConnectInfo(string uriAndPort, string slotName)
+        {
+            string path = Path.Combine(modRef.ModDirectory, "connectinfo.txt");
+            File.WriteAllText(path, uriAndPort + "\n" + slotName);
+        }
+
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(CampaignPopulator), nameof(CampaignPopulator.BattleIsLocked))]

@@ -513,12 +513,14 @@ namespace Wildfrost_Archipelago.Managers
             }
             if (locations.Length > 0)
                 ServiceFactory.sessionManager.SendLocationsFound(locations);
-            if (battleName == "Final Battle" && (ServiceFactory.sessionManager as APSessionManager).SlotData.Get<long>("goal") == 0)
-            {
-                await Task.Delay(16);
-                ServiceFactory.sessionManager.SetGoalAchieved();
-            }
-            else if (battleName == "Final Final Battle" && (ServiceFactory.sessionManager as APSessionManager).SlotData.Get<long>("goal") == 1)
+            // final battle doesn't trigger on battle win if its the end of the run (no lumin vase)
+            //if (battleName == "Final Battle" && (ServiceFactory.sessionManager as APSessionManager).SlotData.Get<long>("goal") == 0)
+            //{
+            //    UnityEngine.Debug.Log("its supposed to have goaled by now aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+            //    await Task.Delay(16);
+            //    ServiceFactory.sessionManager.SetGoalAchieved();
+            //}
+            if (battleName == "Final Final Battle" && (ServiceFactory.sessionManager as APSessionManager).SlotData.Get<long>("goal") == 1)
             {
                 await Task.Delay(16);
                 ServiceFactory.sessionManager.SetGoalAchieved();
@@ -548,6 +550,11 @@ namespace Wildfrost_Archipelago.Managers
             {
                 if (APLocationConstants.LocationReferences.Values.Where(location => location.internalName == entity.data.name).Count() > 0)
                     ServiceFactory.sessionManager.SendLocationsFound(new int[]{APLocationConstants.LocationReferences.Values.Where(location => location.internalName == entity.data.name).First().id});
+                if ((entity.data.name == "FinalBoss2" || entity.data.name == "FinalBoss") && (ServiceFactory.sessionManager as APSessionManager).SlotData.Get<long>("goal") == 0)
+                {
+                    UnityEngine.Debug.Log("its supposed to have goaled by now aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+                    ServiceFactory.sessionManager.SetGoalAchieved();
+                }
             }
         }
 

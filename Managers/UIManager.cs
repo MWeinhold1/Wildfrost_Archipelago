@@ -112,9 +112,14 @@ namespace Wildfrost_Archipelago.Managers
 
         public static IEnumerator InitMenu()
         {
+            string path = Path.Combine(WildfrostArchipelago.modRef.ModDirectory, "connectinfo.txt");
+            string defaultConnect = File.Exists(path) ? File.ReadAllText(path) : "archipelago.gg:38281\nPlayer";
             // for whatever reason loading the mods scene manually and then unloading it breaks the mods button and the back-out button on the mods scene and I have no idea why so im doing this really stupid method instead.
-            GameObject.Find("Canvas/Safe Area/Menu/ButtonLayout/ModsButton/Animator/Button").GetComponent<Button>().onClick.Invoke();
-            yield return new WaitUntil(() => SceneManager.IsLoaded("Mods"));
+            if (!SceneManager.IsLoaded("Mods"))
+            {
+                GameObject.Find("Canvas/Safe Area/Menu/ButtonLayout/ModsButton/Animator/Button").GetComponent<Button>().onClick.Invoke();
+                yield return new WaitUntil(() => SceneManager.IsLoaded("Mods"));
+            }
             GameObject canvas = UnityEngine.SceneManagement.SceneManager.GetSceneByName("Mods").GetRootGameObjects().Single(obj => obj.GetComponent<WorldSpaceCanvasFitScreen>() != null);
             APCanvas = canvas.InstantiateKeepName();
             APCanvas.transform.SetParent(uiItems.transform);
@@ -136,6 +141,10 @@ namespace Wildfrost_Archipelago.Managers
                 UnityEngine.SceneManagement.SceneManager.LoadScene(sceneToCopyFrom, LoadSceneMode.Additive);
                 UnityEngine.SceneManagement.SceneManager.sceneLoaded += GetRenameButton;
             }
+            else
+            {
+                GetRenameButton(UnityEngine.SceneManagement.SceneManager.GetSceneByName(sceneToCopyFrom), LoadSceneMode.Additive);
+            }
             yield return new WaitUntil(() => renameSeq != null);
 
 
@@ -150,6 +159,7 @@ namespace Wildfrost_Archipelago.Managers
             host.transform.SetParent(content);
             host.GetComponent<RectTransform>().anchoredPosition = new Vector2(5.5f, 1);
             uriAndPort = host.GetComponentInChildren<TMP_InputField>();
+            uriAndPort.text = defaultConnect.Split('\n')[0];
             host.SetActive(true);
 
             GameObject slotLabel = hostLabel.InstantiateKeepName();
@@ -162,6 +172,7 @@ namespace Wildfrost_Archipelago.Managers
             slot.transform.SetParent(content);
             slot.GetComponent<RectTransform>().anchoredPosition = new Vector2(5.5f, 1);
             playerSlot = slot.GetComponentInChildren<TMP_InputField>();
+            playerSlot.text = defaultConnect.Split('\n')[1];
             slot.SetActive(true);
 
             GameObject passwordLabel = hostLabel.InstantiateKeepName();
@@ -204,7 +215,7 @@ namespace Wildfrost_Archipelago.Managers
             yield break;
         }
 
-        public static void GetRenameButton(Scene scene, LoadSceneMode mode)
+        public static void GetRenameButton(Scene scene, LoadSceneMode mode = LoadSceneMode.Additive)
         {
             if (scene.name != "UI")
                 return;

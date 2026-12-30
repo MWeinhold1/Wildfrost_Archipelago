@@ -83,8 +83,10 @@ namespace Wildfrost_Archipelago.Archipelago
             Application.wantsToQuit += EndSession;
 
             await Task.Delay(16);
-            await WildfrostArchipelago.SwitchToSaveProfile(uriAndPort + "_" + slotName);
+            await WildfrostArchipelago.SwitchToSaveProfile(uriAndPort + slotName);
             await Task.Delay(16);
+
+            WildfrostArchipelago.SaveConnectInfo(uriAndPort, slotName);
 
             MetaprogressionSystem.Remove<string, string>("pets", "Wolfie", null);
             MetaprogressionSystem.Add<string, string>("pets", "Wolfie", "Pet 0");
@@ -207,6 +209,15 @@ namespace Wildfrost_Archipelago.Archipelago
 
         public bool CheckWinCon() { 
             Debug.Log("Checking Win Con");
+            switch (SlotData.Get<long>("goal"))
+            {
+                case 0: // FG
+                    break;
+                case 1: // Vanquish
+                    break;
+                case 2: // Complete Snowdwell
+                    break;
+            }
             return false;
         }
 
@@ -266,14 +277,14 @@ namespace Wildfrost_Archipelago.Archipelago
             Logger.Log(LogType.Info, "Receiving item of id " + item.ItemId.ToString());
             ServiceFactory.poolsManager.UpdatePools(new List<APItem>() { APItemConstants.GetItem(item.ItemId) });
 
-            if (item.Player.ToString() != "Server")
-            if (PromptSystem.Prompt.active)
-                await waitUntilPromptHidden(item);
-            PromptSystem.Create(Prompt.Anchor.TopRight, 0, 0, 5);
-            string name = item.Player.Name != null ? (item.Player.Alias != null ? item.Player.Alias + " (" + item.Player.Name + ")" : item.Player.Name) : item.Player.Slot.ToString();
-            PromptSystem.SetTextAction(() => "Received " + item.ItemDisplayName + " from " + name);
-            await Task.Delay(2000);
-            PromptSystem.Hide();
+            //if (item.Player.ToString() != "Server")
+            //if (PromptSystem.Prompt.active)
+            //    await waitUntilPromptHidden(item);
+            //PromptSystem.Create(Prompt.Anchor.TopRight, 0, 0, 5);
+            //string name = item.Player.Name != null ? (item.Player.Alias != null ? item.Player.Alias + " (" + item.Player.Name + ")" : item.Player.Name) : item.Player.Slot.ToString();
+            //PromptSystem.SetTextAction(() => "Received " + item.ItemDisplayName + " from " + name);
+            //await Task.Delay(2000);
+            //PromptSystem.Hide();
         }
         
         public List<int> GetRepeatableLocations(char type, char tribe)
@@ -311,7 +322,6 @@ namespace Wildfrost_Archipelago.Archipelago
             }
             RewardsToUndo.Clear();
             await Task.Delay(16);
-            SaveSystem.SaveProgressData<List<string>>("townNew", list2);
             SaveSystem.SaveProgressData<List<string>>("unlocked", list3);
             awaitingUndo = false;
         }
@@ -322,6 +332,7 @@ namespace Wildfrost_Archipelago.Archipelago
 
         public void SetGoalAchieved()
         {
+            Debug.Log("its REALLY supposed to have goaled by now aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
             session.SetGoalAchieved();
         }
 
